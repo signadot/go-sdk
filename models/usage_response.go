@@ -17,12 +17,10 @@ import (
 // swagger:model usage.Response
 type UsageResponse struct {
 
-	// AsOf is when the usage was read (RFC3339). For a past month (?month=) it
-	// is the end of that month (exclusive), since the counts are final.
+	// AsOf is when the usage was read (RFC3339).
 	AsOf string `json:"asOf,omitempty"`
 
-	// Items is every quota and limit for the current month, or quotas only for
-	// a past month.
+	// Items is every quota and limit the plan sets.
 	Items []*UsageItem `json:"items"`
 }
 

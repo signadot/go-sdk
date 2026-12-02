@@ -55,13 +55,15 @@ type ClientOption func(*runtime.ClientOperation)
 type ClientService interface {
 	GetUsage(params *GetUsageParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*GetUsageOK, error)
 
+	GetUsageHistory(params *GetUsageHistoryParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*GetUsageHistoryOK, error)
+
 	SetTransport(transport runtime.ClientTransport)
 }
 
 /*
 GetUsage gets quota and limit usage
 
-How much of each plan quota and limit the org has used, computed the same way as the Billing page and enforcement. Quotas (monthlySandboxes, monthlyJobs, monthlyTestInvocations) count activity in the current UTC calendar month and reset at window.end; limits (numClusters, numResourcePlugins, concurrentDevboxes) count what exists right now. Usage equal to the cap is allowed; a create that would go over a hard cap is rejected with a 403. Pass ?month=YYYY-MM for a past month: only quotas are returned (limits count live objects and have no history), asOf is the end of that month, and the counts are final. Requests are rate limited per org (about one per second); extra requests wait rather than fail. Readable by every role, including viewer.
+How much of each plan quota and limit the org has used this month, computed the same way as the Billing page and enforcement. Quotas (monthlySandboxes, monthlyJobs, monthlyTestInvocations) count activity in the current UTC calendar month and reset at window.end; limits (numClusters, numResourcePlugins, concurrentDevboxes) count what exists right now. Usage equal to the cap is allowed; a create that would go over a hard cap is rejected with a 403. For a closed month's final counts, see GET /orgs/{orgName}/usage/history. Requests are rate limited per org (a few per second); extra requests wait rather than fail. Readable by every role, including viewer.
 */
 func (a *Client) GetUsage(params *GetUsageParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*GetUsageOK, error) {
 	// NOTE: parameters are not validated before sending
@@ -101,6 +103,52 @@ func (a *Client) GetUsage(params *GetUsageParams, authInfo runtime.ClientAuthInf
 	//
 	// safeguard: normally, in the absence of a default response, unknown success responses return an error above: so this is a codegen issue
 	msg := fmt.Sprintf("unexpected success response for get-usage: API contract not enforced by server. Client expected to get an error, but got: %T", result)
+	panic(msg)
+}
+
+/*
+GetUsageHistory gets a closed month s quota usage
+
+A past UTC calendar month's final quota counts: how much of monthlySandboxes, monthlyJobs and monthlyTestInvocations the org used in that month. Counts come from stored events, so they are final and cheap to read. Only monthly quotas appear: the live limits (numClusters, numResourcePlugins, concurrentDevboxes) count what exists right now and have no history. Items carry no cap fields, because the caps we hold describe the plan in force now rather than the plan of that month — for caps and remaining headroom see GET /orgs/{orgName}/usage. The current or a future month is rejected with a 400. Requests are rate limited per org (a few per second); extra requests wait rather than fail. Readable by every role, including viewer.
+*/
+func (a *Client) GetUsageHistory(params *GetUsageHistoryParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*GetUsageHistoryOK, error) {
+	// NOTE: parameters are not validated before sending
+	if params == nil {
+		params = NewGetUsageHistoryParams()
+	}
+	op := &runtime.ClientOperation{
+		ID:                 "get-usage-history",
+		Method:             "GET",
+		PathPattern:        "/orgs/{orgName}/usage/history",
+		ProducesMediaTypes: []string{"application/json"},
+		ConsumesMediaTypes: []string{"application/json"},
+		Schemes:            []string{"https"},
+		Params:             params,
+		Reader:             &GetUsageHistoryReader{formats: a.formats},
+		AuthInfo:           authInfo,
+		Context:            params.Context,
+		Client:             params.HTTPClient,
+	}
+	for _, opt := range opts {
+		opt(op)
+	}
+	result, err := a.transport.Submit(op)
+	if err != nil {
+		return nil, err
+	}
+
+	// only one success response has to be checked
+	success, ok := result.(*GetUsageHistoryOK)
+	if ok {
+		return success, nil
+	}
+
+	// unexpected success response.
+
+	// no default response is defined.
+	//
+	// safeguard: normally, in the absence of a default response, unknown success responses return an error above: so this is a codegen issue
+	msg := fmt.Sprintf("unexpected success response for get-usage-history: API contract not enforced by server. Client expected to get an error, but got: %T", result)
 	panic(msg)
 }
 

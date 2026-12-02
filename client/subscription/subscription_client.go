@@ -61,7 +61,7 @@ type ClientService interface {
 /*
 GetSubscription gets the org s subscription
 
-The org's current subscription: the plan and the version in force (which may differ from the latest plan version), the quotas and limits it sets, enabled features, add-ons, and trial and billing details. This is the same data the dashboard Billing page reads. For just how much of each quota and limit has been used, see GET /orgs/{orgName}/usage.
+The plan the org is on (name and the version in force, which can lag the latest version of the plan), the features it enables, and the trial if one is running. For how much of each quota and limit has been used, and where each cap comes from (base plus add-ons), see GET /orgs/{orgName}/usage.
 */
 func (a *Client) GetSubscription(params *GetSubscriptionParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*GetSubscriptionOK, error) {
 	// NOTE: parameters are not validated before sending
@@ -71,7 +71,7 @@ func (a *Client) GetSubscription(params *GetSubscriptionParams, authInfo runtime
 	op := &runtime.ClientOperation{
 		ID:                 "get-subscription",
 		Method:             "GET",
-		PathPattern:        "/orgs/{orgName}/billing/subscription",
+		PathPattern:        "/orgs/{orgName}/subscription",
 		ProducesMediaTypes: []string{"application/json"},
 		ConsumesMediaTypes: []string{"application/json"},
 		Schemes:            []string{"https"},

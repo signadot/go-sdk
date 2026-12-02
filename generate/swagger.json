@@ -2499,255 +2499,6 @@
       },
       "type": "object"
     },
-    "billing.Plan": {
-      "properties": {
-        "addons": {
-          "items": {
-            "$ref": "#/definitions/billing.PlanAddon"
-          },
-          "type": "array"
-        },
-        "base": {
-          "$ref": "#/definitions/billing.PlanBase"
-        },
-        "createdAt": {
-          "type": "string"
-        },
-        "name": {
-          "type": "string"
-        },
-        "version": {
-          "type": "integer"
-        }
-      },
-      "type": "object"
-    },
-    "billing.PlanAddon": {
-      "properties": {
-        "batchSize": {
-          "description": "for limits and quotas",
-          "type": "integer"
-        },
-        "description": {
-          "type": "string"
-        },
-        "displayName": {
-          "description": "If left empty, DisplayName and Description will be populated based on the\ncorresponding Stripe product. However, for Free and Enterprise plans,\nthese values should be defined, as there are no associated Stripe\nproducts in these cases.",
-          "type": "string"
-        },
-        "id": {
-          "type": "string"
-        },
-        "items": {
-          "description": "for bundle addons containing multiple items",
-          "items": {
-            "$ref": "#/definitions/plans.Item"
-          },
-          "type": "array"
-        },
-        "maxUnits": {
-          "type": "integer"
-        },
-        "price": {
-          "$ref": "#/definitions/billing.PlanItemPrice"
-        },
-        "stripePriceID": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "billing.PlanBase": {
-      "properties": {
-        "description": {
-          "type": "string"
-        },
-        "displayName": {
-          "description": "If left empty, DisplayName and Description will be populated based on the\ncorresponding Stripe product. However, for Free and Enterprise plans,\nthese values should be defined, as there are no associated Stripe\nproducts in these cases.",
-          "type": "string"
-        },
-        "features": {
-          "items": {
-            "$ref": "#/definitions/plans.Feature"
-          },
-          "type": "array"
-        },
-        "limits": {
-          "items": {
-            "$ref": "#/definitions/plans.Limit"
-          },
-          "type": "array"
-        },
-        "policies": {
-          "items": {
-            "$ref": "#/definitions/plans.Policy"
-          },
-          "type": "array"
-        },
-        "price": {
-          "$ref": "#/definitions/billing.PlanItemPrice"
-        },
-        "quotas": {
-          "items": {
-            "$ref": "#/definitions/plans.Quota"
-          },
-          "type": "array"
-        },
-        "stripePriceID": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "billing.PlanItemPrice": {
-      "properties": {
-        "unitAmount": {
-          "description": "A non-negative value in cents representing how much to charge.\nPrices are always derived from Stripe price objects.",
-          "type": "number"
-        }
-      },
-      "type": "object"
-    },
-    "billing.StripeSubscription": {
-      "properties": {
-        "cancelAt": {
-          "type": "string"
-        },
-        "customerID": {
-          "type": "string"
-        },
-        "hasPaymentMethod": {
-          "type": "boolean"
-        },
-        "status": {
-          "type": "string"
-        },
-        "subscriptionID": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "billing.Subscription": {
-      "properties": {
-        "addons": {
-          "description": "subscription addons",
-          "items": {
-            "$ref": "#/definitions/billing.SubscriptionConstraintAddOn"
-          },
-          "type": "array"
-        },
-        "canceledAt": {
-          "type": "string"
-        },
-        "constraints": {
-          "description": "Subscription limits and quotas",
-          "items": {
-            "$ref": "#/definitions/billing.SubscriptionConstraint"
-          },
-          "type": "array"
-        },
-        "createdAt": {
-          "type": "string"
-        },
-        "features": {
-          "description": "Subscription features",
-          "items": {
-            "$ref": "#/definitions/billing.SubscriptionFeature"
-          },
-          "type": "array"
-        },
-        "managedBy": {
-          "allOf": [
-            {
-              "$ref": "#/definitions/subscriptions.ManagedBy"
-            }
-          ],
-          "description": "Other properties"
-        },
-        "plan": {
-          "allOf": [
-            {
-              "$ref": "#/definitions/billing.Plan"
-            }
-          ],
-          "description": "These are the details of the plan associated with the subscription. Note\nthat they may differ from the latest available version of the plan."
-        },
-        "stripe": {
-          "$ref": "#/definitions/billing.StripeSubscription"
-        },
-        "trial": {
-          "$ref": "#/definitions/subscriptions.Trial"
-        },
-        "updatedAt": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "billing.SubscriptionConstraint": {
-      "properties": {
-        "additionalUnits": {
-          "description": "Additional units included in the subscription, as purchased by the\ncustomer. Each entry represents a contribution from an addon or bundle item.",
-          "items": {
-            "$ref": "#/definitions/billing.SubscriptionConstraintAddOn"
-          },
-          "type": "array"
-        },
-        "base": {
-          "description": "Base amount included in the plan",
-          "type": "integer"
-        },
-        "cap": {
-          "description": "Cap = Base + Additional units",
-          "type": "integer"
-        },
-        "displayName": {
-          "type": "string"
-        },
-        "duration": {
-          "description": "only defined for quotas",
-          "type": "string"
-        },
-        "id": {
-          "type": "string"
-        },
-        "used": {
-          "description": "Used amount",
-          "type": "integer"
-        },
-        "usedBreakdown": {
-          "items": {
-            "$ref": "#/definitions/billing.SubscriptionUsedBreakdownEntry"
-          },
-          "type": "array"
-        }
-      },
-      "type": "object"
-    },
-    "billing.SubscriptionConstraintAddOn": {
-      "properties": {
-        "batchSize": {
-          "type": "integer"
-        },
-        "description": {
-          "type": "string"
-        },
-        "displayName": {
-          "type": "string"
-        },
-        "id": {
-          "type": "string"
-        },
-        "quantity": {
-          "type": "integer"
-        },
-        "total": {
-          "type": "integer"
-        }
-      },
-      "type": "object"
-    },
     "billing.SubscriptionFeature": {
       "properties": {
         "displayName": {
@@ -2762,12 +2513,42 @@
       },
       "type": "object"
     },
-    "billing.SubscriptionUsedBreakdownEntry": {
+    "billing.SubscriptionInfo": {
       "properties": {
-        "id": {
+        "features": {
+          "description": "Features the plan enables, e.g. sso.",
+          "items": {
+            "$ref": "#/definitions/billing.SubscriptionFeature"
+          },
+          "type": "array"
+        },
+        "plan": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/billing.SubscriptionInfoPlan"
+            }
+          ],
+          "description": "Plan in force for the org."
+        },
+        "trial": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/subscriptions.Trial"
+            }
+          ],
+          "description": "Trial is set while the subscription is on a trial."
+        }
+      },
+      "type": "object"
+    },
+    "billing.SubscriptionInfoPlan": {
+      "properties": {
+        "name": {
+          "description": "Name is the plan's id, e.g. business.",
           "type": "string"
         },
-        "value": {
+        "version": {
+          "description": "Version of the plan in force. Plans are edited in versions, so it can\nlag the latest version of the plan.",
           "type": "integer"
         }
       },
@@ -3886,20 +3667,6 @@
         "ExecutionRedispatchNeeded"
       ]
     },
-    "plans.Feature": {
-      "properties": {
-        "displayName": {
-          "type": "string"
-        },
-        "enabled": {
-          "type": "boolean"
-        },
-        "id": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
     "plans.InputResolvedVia": {
       "enum": [
         "literal",
@@ -3916,62 +3683,6 @@
         "InputResolvedViaDefault",
         "InputResolvedViaUnbound"
       ]
-    },
-    "plans.Item": {
-      "properties": {
-        "batchSize": {
-          "type": "integer"
-        },
-        "description": {
-          "type": "string"
-        },
-        "id": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "plans.Limit": {
-      "properties": {
-        "displayName": {
-          "type": "string"
-        },
-        "id": {
-          "type": "string"
-        },
-        "quantity": {
-          "type": "integer"
-        }
-      },
-      "type": "object"
-    },
-    "plans.Policy": {
-      "properties": {
-        "id": {
-          "type": "string"
-        },
-        "value": {
-          "type": "boolean"
-        }
-      },
-      "type": "object"
-    },
-    "plans.Quota": {
-      "properties": {
-        "displayName": {
-          "type": "string"
-        },
-        "duration": {
-          "type": "string"
-        },
-        "id": {
-          "type": "string"
-        },
-        "quantity": {
-          "type": "integer"
-        }
-      },
-      "type": "object"
     },
     "plans.StepPhase": {
       "enum": [
@@ -5215,15 +4926,6 @@
       },
       "type": "object"
     },
-    "subscriptions.ManagedBy": {
-      "enum": [
-        "customer"
-      ],
-      "type": "string",
-      "x-enum-varnames": [
-        "ManagedByCustomer"
-      ]
-    },
     "subscriptions.Trial": {
       "properties": {
         "endsAt": {
@@ -5396,30 +5098,78 @@
         "Rollout"
       ]
     },
-    "usage.Enforcement": {
-      "enum": [
-        "hard",
-        "none"
-      ],
-      "type": "string",
-      "x-enum-varnames": [
-        "EnforcementHard",
-        "EnforcementNone"
-      ]
+    "usage.HistoryItem": {
+      "properties": {
+        "displayName": {
+          "description": "DisplayName is the human name, e.g. \"Sandboxes\".",
+          "type": "string"
+        },
+        "id": {
+          "description": "ID is the stable quota id, e.g. monthlySandboxes.",
+          "type": "string"
+        },
+        "used": {
+          "description": "Used is the final count for that month.",
+          "type": "integer"
+        },
+        "usedBreakdown": {
+          "description": "UsedBreakdown splits used into named parts that sum to it, when the\nquota has several sources. Omitted otherwise.",
+          "items": {
+            "$ref": "#/definitions/usage.UsedBreakdownEntry"
+          },
+          "type": "array"
+        },
+        "window": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/usage.Window"
+            }
+          ],
+          "description": "Window is the month counted, always with concrete start and end dates."
+        }
+      },
+      "type": "object"
+    },
+    "usage.HistoryResponse": {
+      "properties": {
+        "asOf": {
+          "description": "AsOf is the end of that month (RFC3339, exclusive). The counts are\nfinal, so this is when they stopped changing rather than a read time.",
+          "type": "string"
+        },
+        "items": {
+          "description": "Items is one entry per monthly quota the plan sets.",
+          "items": {
+            "$ref": "#/definitions/usage.HistoryItem"
+          },
+          "type": "array"
+        },
+        "month": {
+          "description": "Month is the month requested, as YYYY-MM.",
+          "type": "string"
+        }
+      },
+      "type": "object"
     },
     "usage.Item": {
       "properties": {
+        "additional": {
+          "description": "Additional is extra capacity purchased as add-ons.",
+          "type": "integer",
+          "x-nullable": true
+        },
+        "base": {
+          "description": "Base is the amount the plan includes before add-ons.",
+          "type": "integer",
+          "x-nullable": true
+        },
         "cap": {
-          "description": "Cap is the plan amount plus add-ons. 0 means the plan does not include\nthis item.",
+          "description": "Cap is base plus additional. 0 means the plan does not include this\nitem.",
           "type": "integer",
           "x-nullable": true
         },
         "displayName": {
           "description": "DisplayName is the human name, e.g. \"Sandboxes\".",
           "type": "string"
-        },
-        "enforcement": {
-          "$ref": "#/definitions/usage.Enforcement"
         },
         "id": {
           "description": "ID is the stable quota or limit id, e.g. monthlySandboxes.",
@@ -5438,16 +5188,20 @@
           "type": "integer",
           "x-nullable": true
         },
-        "scope": {
-          "$ref": "#/definitions/usage.Scope"
-        },
         "unlimited": {
-          "description": "Unlimited is true when the plan sets no cap; cap, remaining and\npercentUsed are then null.",
+          "description": "Unlimited is true when the plan sets no cap; cap, base, additional,\nremaining and percentUsed are then null.",
           "type": "boolean"
         },
         "used": {
           "description": "Used is the current usage. It can exceed cap: usage equal to the cap is\nallowed, and the create that would go over it is rejected.",
           "type": "integer"
+        },
+        "usedBreakdown": {
+          "description": "UsedBreakdown splits used into named parts that sum to it, when the\nitem has several sources (test invocations into tests and jobs,\nconcurrent devboxes into current and legacy CLI). Omitted otherwise.",
+          "items": {
+            "$ref": "#/definitions/usage.UsedBreakdownEntry"
+          },
+          "type": "array"
         },
         "window": {
           "allOf": [
@@ -5475,11 +5229,11 @@
     "usage.Response": {
       "properties": {
         "asOf": {
-          "description": "AsOf is when the usage was read (RFC3339). For a past month (?month=) it\nis the end of that month (exclusive), since the counts are final.",
+          "description": "AsOf is when the usage was read (RFC3339).",
           "type": "string"
         },
         "items": {
-          "description": "Items is every quota and limit for the current month, or quotas only for\na past month.",
+          "description": "Items is every quota and limit the plan sets.",
           "items": {
             "$ref": "#/definitions/usage.Item"
           },
@@ -5488,14 +5242,18 @@
       },
       "type": "object"
     },
-    "usage.Scope": {
-      "enum": [
-        "org"
-      ],
-      "type": "string",
-      "x-enum-varnames": [
-        "ScopeOrg"
-      ]
+    "usage.UsedBreakdownEntry": {
+      "properties": {
+        "id": {
+          "description": "ID names the part: testCount and jobCount for monthlyTestInvocations,\ndevboxCount and legacyDevboxCount for concurrentDevboxes.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Value is the part's count.",
+          "type": "integer"
+        }
+      },
+      "type": "object"
     },
     "usage.Window": {
       "properties": {
@@ -6220,59 +5978,6 @@
         "summary": "Upload job attempt artifact",
         "tags": [
           "Artifacts"
-        ]
-      }
-    },
-    "/orgs/{orgName}/billing/subscription": {
-      "get": {
-        "description": "The org's current subscription: the plan and the version in force (which may differ from the latest plan version), the quotas and limits it sets, enabled features, add-ons, and trial and billing details. This is the same data the dashboard Billing page reads. For just how much of each quota and limit has been used, see GET /orgs/{orgName}/usage.",
-        "operationId": "get-subscription",
-        "parameters": [
-          {
-            "description": "Signadot Org Name",
-            "in": "path",
-            "name": "orgName",
-            "required": true,
-            "type": "string"
-          }
-        ],
-        "produces": [
-          "application/json"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "$ref": "#/definitions/billing.Subscription"
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "schema": {
-              "$ref": "#/definitions/ErrorResponse"
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "schema": {
-              "$ref": "#/definitions/ErrorResponse"
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "schema": {
-              "$ref": "#/definitions/ErrorResponse"
-            }
-          }
-        },
-        "security": [
-          {
-            "ApiKeyAuth": []
-          }
-        ],
-        "summary": "Get the org's subscription",
-        "tags": [
-          "Subscription"
         ]
       }
     },
@@ -11975,6 +11680,59 @@
         ]
       }
     },
+    "/orgs/{orgName}/subscription": {
+      "get": {
+        "description": "The plan the org is on (name and the version in force, which can lag the latest version of the plan), the features it enables, and the trial if one is running. For how much of each quota and limit has been used, and where each cap comes from (base plus add-ons), see GET /orgs/{orgName}/usage.",
+        "operationId": "get-subscription",
+        "parameters": [
+          {
+            "description": "Signadot Org Name",
+            "in": "path",
+            "name": "orgName",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/billing.SubscriptionInfo"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get the org's subscription",
+        "tags": [
+          "Subscription"
+        ]
+      }
+    },
     "/orgs/{orgName}/tests": {
       "get": {
         "consumes": [
@@ -12951,7 +12709,7 @@
     },
     "/orgs/{orgName}/usage": {
       "get": {
-        "description": "How much of each plan quota and limit the org has used, computed the same way as the Billing page and enforcement. Quotas (monthlySandboxes, monthlyJobs, monthlyTestInvocations) count activity in the current UTC calendar month and reset at window.end; limits (numClusters, numResourcePlugins, concurrentDevboxes) count what exists right now. Usage equal to the cap is allowed; a create that would go over a hard cap is rejected with a 403. Pass ?month=YYYY-MM for a past month: only quotas are returned (limits count live objects and have no history), asOf is the end of that month, and the counts are final. Requests are rate limited per org (about one per second); extra requests wait rather than fail. Readable by every role, including viewer.",
+        "description": "How much of each plan quota and limit the org has used this month, computed the same way as the Billing page and enforcement. Quotas (monthlySandboxes, monthlyJobs, monthlyTestInvocations) count activity in the current UTC calendar month and reset at window.end; limits (numClusters, numResourcePlugins, concurrentDevboxes) count what exists right now. Usage equal to the cap is allowed; a create that would go over a hard cap is rejected with a 403. For a closed month's final counts, see GET /orgs/{orgName}/usage/history. Requests are rate limited per org (a few per second); extra requests wait rather than fail. Readable by every role, including viewer.",
         "operationId": "get-usage",
         "parameters": [
           {
@@ -12970,12 +12728,6 @@
             },
             "name": "id",
             "type": "array"
-          },
-          {
-            "description": "A past UTC calendar month as YYYY-MM (e.g. 2026-01). Returns that month's final quota usage, quotas only. Omit for the current month. A future month is rejected.",
-            "in": "query",
-            "name": "month",
-            "type": "string"
           }
         ],
         "produces": [
@@ -13025,6 +12777,88 @@
           }
         ],
         "summary": "Get quota and limit usage",
+        "tags": [
+          "Usage"
+        ]
+      }
+    },
+    "/orgs/{orgName}/usage/history": {
+      "get": {
+        "description": "A past UTC calendar month's final quota counts: how much of monthlySandboxes, monthlyJobs and monthlyTestInvocations the org used in that month. Counts come from stored events, so they are final and cheap to read. Only monthly quotas appear: the live limits (numClusters, numResourcePlugins, concurrentDevboxes) count what exists right now and have no history. Items carry no cap fields, because the caps we hold describe the plan in force now rather than the plan of that month — for caps and remaining headroom see GET /orgs/{orgName}/usage. The current or a future month is rejected with a 400. Requests are rate limited per org (a few per second); extra requests wait rather than fail. Readable by every role, including viewer.",
+        "operationId": "get-usage-history",
+        "parameters": [
+          {
+            "description": "Signadot Org Name",
+            "in": "path",
+            "name": "orgName",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "description": "A closed UTC calendar month as YYYY-MM, e.g. 2026-01. The current and future months are rejected.",
+            "in": "query",
+            "name": "month",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "collectionFormat": "multi",
+            "description": "Only return these quota ids; repeat for several (id=monthlySandboxes\u0026id=monthlyJobs). One of: monthlySandboxes, monthlyJobs, monthlyTestInvocations — a live-limit id is rejected, since limits have no history. Ids the plan does not set are left out.",
+            "in": "query",
+            "items": {
+              "type": "string"
+            },
+            "name": "id",
+            "type": "array"
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/usage.HistoryResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Get a closed month's quota usage",
         "tags": [
           "Usage"
         ]

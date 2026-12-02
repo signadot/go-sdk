@@ -5,6 +5,7 @@ package models
 import (
 	"context"
 	stderrors "errors"
+	"strconv"
 
 	"github.com/go-openapi/errors"
 	"github.com/go-openapi/strfmt"
@@ -16,15 +17,18 @@ import (
 // swagger:model usage.Item
 type UsageItem struct {
 
-	// Cap is the plan amount plus add-ons. 0 means the plan does not include
-	// this item.
+	// Additional is extra capacity purchased as add-ons.
+	Additional *int64 `json:"additional,omitempty"`
+
+	// Base is the amount the plan includes before add-ons.
+	Base *int64 `json:"base,omitempty"`
+
+	// Cap is base plus additional. 0 means the plan does not include this
+	// item.
 	Cap *int64 `json:"cap,omitempty"`
 
 	// DisplayName is the human name, e.g. "Sandboxes".
 	DisplayName string `json:"displayName,omitempty"`
-
-	// enforcement
-	Enforcement UsageEnforcement `json:"enforcement,omitempty"`
 
 	// ID is the stable quota or limit id, e.g. monthlySandboxes.
 	ID string `json:"id,omitempty"`
@@ -39,16 +43,18 @@ type UsageItem struct {
 	// Remaining is cap minus used, never below 0.
 	Remaining *int64 `json:"remaining,omitempty"`
 
-	// scope
-	Scope UsageScope `json:"scope,omitempty"`
-
-	// Unlimited is true when the plan sets no cap; cap, remaining and
-	// percentUsed are then null.
+	// Unlimited is true when the plan sets no cap; cap, base, additional,
+	// remaining and percentUsed are then null.
 	Unlimited bool `json:"unlimited,omitempty"`
 
 	// Used is the current usage. It can exceed cap: usage equal to the cap is
 	// allowed, and the create that would go over it is rejected.
 	Used int64 `json:"used,omitempty"`
+
+	// UsedBreakdown splits used into named parts that sum to it, when the
+	// item has several sources (test invocations into tests and jobs,
+	// concurrent devboxes into current and legacy CLI). Omitted otherwise.
+	UsedBreakdown []*UsageUsedBreakdownEntry `json:"usedBreakdown"`
 
 	// window
 	Window *UsageWindow `json:"window,omitempty"`
@@ -58,15 +64,11 @@ type UsageItem struct {
 func (m *UsageItem) Validate(formats strfmt.Registry) error {
 	var res []error
 
-	if err := m.validateEnforcement(formats); err != nil {
-		res = append(res, err)
-	}
-
 	if err := m.validateKind(formats); err != nil {
 		res = append(res, err)
 	}
 
-	if err := m.validateScope(formats); err != nil {
+	if err := m.validateUsedBreakdown(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -77,27 +79,6 @@ func (m *UsageItem) Validate(formats strfmt.Registry) error {
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
-	return nil
-}
-
-func (m *UsageItem) validateEnforcement(formats strfmt.Registry) error {
-	if swag.IsZero(m.Enforcement) { // not required
-		return nil
-	}
-
-	if err := m.Enforcement.Validate(formats); err != nil {
-		ve := new(errors.Validation)
-		if stderrors.As(err, &ve) {
-			return ve.ValidateName("enforcement")
-		}
-		ce := new(errors.CompositeError)
-		if stderrors.As(err, &ce) {
-			return ce.ValidateName("enforcement")
-		}
-
-		return err
-	}
-
 	return nil
 }
 
@@ -122,22 +103,31 @@ func (m *UsageItem) validateKind(formats strfmt.Registry) error {
 	return nil
 }
 
-func (m *UsageItem) validateScope(formats strfmt.Registry) error {
-	if swag.IsZero(m.Scope) { // not required
+func (m *UsageItem) validateUsedBreakdown(formats strfmt.Registry) error {
+	if swag.IsZero(m.UsedBreakdown) { // not required
 		return nil
 	}
 
-	if err := m.Scope.Validate(formats); err != nil {
-		ve := new(errors.Validation)
-		if stderrors.As(err, &ve) {
-			return ve.ValidateName("scope")
-		}
-		ce := new(errors.CompositeError)
-		if stderrors.As(err, &ce) {
-			return ce.ValidateName("scope")
+	for i := 0; i < len(m.UsedBreakdown); i++ {
+		if swag.IsZero(m.UsedBreakdown[i]) { // not required
+			continue
 		}
 
-		return err
+		if m.UsedBreakdown[i] != nil {
+			if err := m.UsedBreakdown[i].Validate(formats); err != nil {
+				ve := new(errors.Validation)
+				if stderrors.As(err, &ve) {
+					return ve.ValidateName("usedBreakdown" + "." + strconv.Itoa(i))
+				}
+				ce := new(errors.CompositeError)
+				if stderrors.As(err, &ce) {
+					return ce.ValidateName("usedBreakdown" + "." + strconv.Itoa(i))
+				}
+
+				return err
+			}
+		}
+
 	}
 
 	return nil
@@ -170,15 +160,11 @@ func (m *UsageItem) validateWindow(formats strfmt.Registry) error {
 func (m *UsageItem) ContextValidate(ctx context.Context, formats strfmt.Registry) error {
 	var res []error
 
-	if err := m.contextValidateEnforcement(ctx, formats); err != nil {
-		res = append(res, err)
-	}
-
 	if err := m.contextValidateKind(ctx, formats); err != nil {
 		res = append(res, err)
 	}
 
-	if err := m.contextValidateScope(ctx, formats); err != nil {
+	if err := m.contextValidateUsedBreakdown(ctx, formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -189,28 +175,6 @@ func (m *UsageItem) ContextValidate(ctx context.Context, formats strfmt.Registry
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
-	return nil
-}
-
-func (m *UsageItem) contextValidateEnforcement(ctx context.Context, formats strfmt.Registry) error {
-
-	if swag.IsZero(m.Enforcement) { // not required
-		return nil
-	}
-
-	if err := m.Enforcement.ContextValidate(ctx, formats); err != nil {
-		ve := new(errors.Validation)
-		if stderrors.As(err, &ve) {
-			return ve.ValidateName("enforcement")
-		}
-		ce := new(errors.CompositeError)
-		if stderrors.As(err, &ce) {
-			return ce.ValidateName("enforcement")
-		}
-
-		return err
-	}
-
 	return nil
 }
 
@@ -236,23 +200,30 @@ func (m *UsageItem) contextValidateKind(ctx context.Context, formats strfmt.Regi
 	return nil
 }
 
-func (m *UsageItem) contextValidateScope(ctx context.Context, formats strfmt.Registry) error {
+func (m *UsageItem) contextValidateUsedBreakdown(ctx context.Context, formats strfmt.Registry) error {
 
-	if swag.IsZero(m.Scope) { // not required
-		return nil
-	}
+	for i := 0; i < len(m.UsedBreakdown); i++ {
 
-	if err := m.Scope.ContextValidate(ctx, formats); err != nil {
-		ve := new(errors.Validation)
-		if stderrors.As(err, &ve) {
-			return ve.ValidateName("scope")
+		if m.UsedBreakdown[i] != nil {
+
+			if swag.IsZero(m.UsedBreakdown[i]) { // not required
+				return nil
+			}
+
+			if err := m.UsedBreakdown[i].ContextValidate(ctx, formats); err != nil {
+				ve := new(errors.Validation)
+				if stderrors.As(err, &ve) {
+					return ve.ValidateName("usedBreakdown" + "." + strconv.Itoa(i))
+				}
+				ce := new(errors.CompositeError)
+				if stderrors.As(err, &ce) {
+					return ce.ValidateName("usedBreakdown" + "." + strconv.Itoa(i))
+				}
+
+				return err
+			}
 		}
-		ce := new(errors.CompositeError)
-		if stderrors.As(err, &ce) {
-			return ce.ValidateName("scope")
-		}
 
-		return err
 	}
 
 	return nil

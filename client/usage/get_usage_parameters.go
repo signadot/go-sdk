@@ -65,12 +65,6 @@ type GetUsageParams struct {
 	*/
 	ID []string
 
-	/* Month.
-
-	   A past UTC calendar month as YYYY-MM (e.g. 2026-01). Returns that month's final quota usage, quotas only. Omit for the current month. A future month is rejected.
-	*/
-	Month *string
-
 	/* OrgName.
 
 	   Signadot Org Name
@@ -141,17 +135,6 @@ func (o *GetUsageParams) SetID(id []string) {
 	o.ID = id
 }
 
-// WithMonth adds the month to the get usage params
-func (o *GetUsageParams) WithMonth(month *string) *GetUsageParams {
-	o.SetMonth(month)
-	return o
-}
-
-// SetMonth adds the month to the get usage params
-func (o *GetUsageParams) SetMonth(month *string) {
-	o.Month = month
-}
-
 // WithOrgName adds the orgName to the get usage params
 func (o *GetUsageParams) WithOrgName(orgName string) *GetUsageParams {
 	o.SetOrgName(orgName)
@@ -179,23 +162,6 @@ func (o *GetUsageParams) WriteToRequest(r runtime.ClientRequest, reg strfmt.Regi
 		// query array param id
 		if err := r.SetQueryParam("id", joinedID...); err != nil {
 			return err
-		}
-	}
-
-	if o.Month != nil {
-
-		// query param month
-		var qrMonth string
-
-		if o.Month != nil {
-			qrMonth = *o.Month
-		}
-		qMonth := qrMonth
-		if qMonth != "" {
-
-			if err := r.SetQueryParam("month", qMonth); err != nil {
-				return err
-			}
 		}
 	}
 
