@@ -3546,6 +3546,90 @@
       },
       "type": "object"
     },
+    "sandbox.BaselineSync": {
+      "properties": {
+        "mode": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/sandboxes.BaselineSyncMode"
+            }
+          ],
+          "description": "Mode is auto or manual. Unset: auto on a create, the current mode on\nan update.",
+          "enum": [
+            "auto",
+            "manual"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "sandbox.BaselineSyncNotEnforced": {
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "sandbox.BaselineSyncStatus": {
+      "properties": {
+        "changesPending": {
+          "description": "ChangesPending: a change to the sandbox is held back from the cluster\nuntil the next sync (for example a preserved label added to the org).",
+          "type": "boolean"
+        },
+        "hold": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/sandboxes.BaselineSyncHold"
+            }
+          ],
+          "description": "Hold is pending, held or failed. Absent when not enforced or when the\ncluster is disconnected.",
+          "enum": [
+            "pending",
+            "held",
+            "failed"
+          ]
+        },
+        "message": {
+          "description": "Message explains the hold and the state: the workloads a sync would\nchange, the build that failed.",
+          "type": "string"
+        },
+        "notEnforced": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/sandbox.BaselineSyncNotEnforced"
+            }
+          ],
+          "description": "NotEnforced is set when the mode is manual but the sandbox follows its\nbaselines anyway: the operator in its cluster doesn't support baseline\nsync."
+        },
+        "notice": {
+          "description": "Notice is set when the hold restarted at the current baselines on its\nown: it was removed in the cluster (an operator downgrade, a control\nplane rollback). It goes away with the next sync or apply.",
+          "type": "string"
+        },
+        "state": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/sandboxes.BaselineSyncState"
+            }
+          ],
+          "description": "State is synced, outOfSync, syncWouldFail or unknown. Absent when not\nenforced.",
+          "enum": [
+            "synced",
+            "outOfSync",
+            "syncWouldFail",
+            "unknown"
+          ]
+        },
+        "syncedAt": {
+          "description": "SyncedAt is when the sandbox last latched its hold, as the operator\nreports it (RFC 3339).",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "sandbox.ConnectionStatus": {
       "properties": {
         "devbox": {
@@ -3896,6 +3980,14 @@
     },
     "sandbox.Readiness": {
       "properties": {
+        "baselineSync": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/sandbox.BaselineSyncStatus"
+            }
+          ],
+          "description": "BaselineSync is the baseline sync state of a manual sandbox."
+        },
         "connection": {
           "allOf": [
             {
@@ -3975,6 +4067,14 @@
     },
     "sandbox.Spec": {
       "properties": {
+        "baselineSync": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/sandbox.BaselineSync"
+            }
+          ],
+          "description": "BaselineSync says when changes to the baselines reach the sandbox's\nforks. Omitted: auto on a create, the current mode on an update."
+        },
         "cluster": {
           "description": "Cluster within which this sandbox should be created",
           "type": "string"
@@ -4080,6 +4180,44 @@
       ],
       "type": "object"
     },
+    "sandbox.SyncRequest": {
+      "properties": {
+        "force": {
+          "description": "Force syncs even when the sync state reads syncWouldFail.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "sandbox.SyncResponse": {
+      "properties": {
+        "message": {
+          "description": "Message says what was done.",
+          "type": "string"
+        },
+        "mode": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/sandboxes.BaselineSyncMode"
+            }
+          ],
+          "description": "Mode is the sandbox's baseline sync mode. An auto sandbox always\nfollows its baselines: nothing is done."
+        },
+        "previousState": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/sandboxes.BaselineSyncState"
+            }
+          ],
+          "description": "PreviousState is the sync state read before the sync."
+        },
+        "synced": {
+          "description": "Synced: a sync was started.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
     "sandbox.TTL": {
       "properties": {
         "duration": {
@@ -4182,6 +4320,45 @@
         }
       },
       "type": "object"
+    },
+    "sandboxes.BaselineSyncHold": {
+      "enum": [
+        "pending",
+        "held",
+        "failed"
+      ],
+      "type": "string",
+      "x-enum-varnames": [
+        "BaselineSyncHoldPending",
+        "BaselineSyncHoldHeld",
+        "BaselineSyncHoldFailed"
+      ]
+    },
+    "sandboxes.BaselineSyncMode": {
+      "enum": [
+        "auto",
+        "manual"
+      ],
+      "type": "string",
+      "x-enum-varnames": [
+        "BaselineSyncAuto",
+        "BaselineSyncManual"
+      ]
+    },
+    "sandboxes.BaselineSyncState": {
+      "enum": [
+        "synced",
+        "outOfSync",
+        "syncWouldFail",
+        "unknown"
+      ],
+      "type": "string",
+      "x-enum-varnames": [
+        "BaselineSyncSynced",
+        "BaselineSyncOutOfSync",
+        "BaselineSyncWouldFail",
+        "BaselineSyncUnknown"
+      ]
     },
     "sandboxes.EnvOpName": {
       "enum": [
@@ -10097,6 +10274,85 @@
           }
         ],
         "summary": "Explain sandbox status",
+        "tags": [
+          "Sandboxes"
+        ]
+      }
+    },
+    "/orgs/{orgName}/sandboxes/{sandboxName}/sync": {
+      "post": {
+        "consumes": [
+          "application/json"
+        ],
+        "description": "Rebuilds the workloads of a sandbox whose baselineSync.mode is manual from the current baselines, and applies changes held back until the next sync. Workloads whose baselines haven't changed don't restart. A sandbox in mode auto always follows its baselines: nothing is done. Refused with 409 when the sync state reads syncWouldFail, unless force is set.",
+        "operationId": "sync-sandbox",
+        "parameters": [
+          {
+            "description": "Signadot Org Name",
+            "in": "path",
+            "name": "orgName",
+            "required": true,
+            "type": "string",
+            "x-example": "my-company"
+          },
+          {
+            "description": "Sandbox Name",
+            "in": "path",
+            "name": "sandboxName",
+            "required": true,
+            "type": "string",
+            "x-example": "my-sandbox"
+          },
+          {
+            "description": "Sync options",
+            "in": "body",
+            "name": "data",
+            "schema": {
+              "$ref": "#/definitions/sandbox.SyncRequest"
+            }
+          }
+        ],
+        "produces": [
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/sandbox.SyncResponse"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "schema": {
+              "$ref": "#/definitions/ErrorResponse"
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Sync a sandbox with its baselines",
         "tags": [
           "Sandboxes"
         ]
