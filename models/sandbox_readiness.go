@@ -17,6 +17,9 @@ import (
 // swagger:model sandbox.Readiness
 type SandboxReadiness struct {
 
+	// baseline sync
+	BaselineSync *SandboxBaselineSyncStatus `json:"baselineSync,omitempty"`
+
 	// connection
 	Connection *SandboxConnectionStatus `json:"connection,omitempty"`
 
@@ -53,6 +56,10 @@ type SandboxReadiness struct {
 func (m *SandboxReadiness) Validate(formats strfmt.Registry) error {
 	var res []error
 
+	if err := m.validateBaselineSync(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := m.validateConnection(formats); err != nil {
 		res = append(res, err)
 	}
@@ -76,6 +83,29 @@ func (m *SandboxReadiness) Validate(formats strfmt.Registry) error {
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
+	return nil
+}
+
+func (m *SandboxReadiness) validateBaselineSync(formats strfmt.Registry) error {
+	if swag.IsZero(m.BaselineSync) { // not required
+		return nil
+	}
+
+	if m.BaselineSync != nil {
+		if err := m.BaselineSync.Validate(formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("baselineSync")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("baselineSync")
+			}
+
+			return err
+		}
+	}
+
 	return nil
 }
 
@@ -212,6 +242,10 @@ func (m *SandboxReadiness) validateTestExecutions(formats strfmt.Registry) error
 func (m *SandboxReadiness) ContextValidate(ctx context.Context, formats strfmt.Registry) error {
 	var res []error
 
+	if err := m.contextValidateBaselineSync(ctx, formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := m.contextValidateConnection(ctx, formats); err != nil {
 		res = append(res, err)
 	}
@@ -235,6 +269,31 @@ func (m *SandboxReadiness) ContextValidate(ctx context.Context, formats strfmt.R
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
+	return nil
+}
+
+func (m *SandboxReadiness) contextValidateBaselineSync(ctx context.Context, formats strfmt.Registry) error {
+
+	if m.BaselineSync != nil {
+
+		if swag.IsZero(m.BaselineSync) { // not required
+			return nil
+		}
+
+		if err := m.BaselineSync.ContextValidate(ctx, formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("baselineSync")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("baselineSync")
+			}
+
+			return err
+		}
+	}
+
 	return nil
 }
 
