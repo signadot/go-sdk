@@ -65,6 +65,8 @@ type ClientService interface {
 
 	ListSandboxes(params *ListSandboxesParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*ListSandboxesOK, error)
 
+	SyncSandbox(params *SyncSandboxParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*SyncSandboxOK, error)
+
 	SetTransport(transport runtime.ClientTransport)
 }
 
@@ -253,9 +255,11 @@ func (a *Client) GetSandbox(params *GetSandboxParams, authInfo runtime.ClientAut
 }
 
 /*
-GetSandboxLogs gets sandbox workload logs
+	GetSandboxLogs gets sandbox workload logs
 
-Fetch logs for a forked workload in a sandbox. The server resolves the sandbox and workload to the underlying Kubernetes object, so only sandbox-model names are required (no cluster/kind/namespace).
+	Fetch logs for a forked workload in a sandbox. The server resolves the sandbox and workload to the underlying Kubernetes object, so only sandbox-model names are required (no cluster/kind/namespace).
+
+Returns 403 when the cluster's Signadot operator is installed with controlPlane.podLogAccess.enabled=false, which withholds pod log access from Signadot.
 */
 func (a *Client) GetSandboxLogs(params *GetSandboxLogsParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*GetSandboxLogsOK, error) {
 	// NOTE: parameters are not validated before sending
@@ -301,7 +305,7 @@ func (a *Client) GetSandboxLogs(params *GetSandboxLogsParams, authInfo runtime.C
 /*
 ListSandboxes lists sandboxes
 
-List all sandboxes under the specified Signadot org.
+List the sandboxes under the specified Signadot org. The paginated response is ordered by immutable creation time (createdAt descending, with id descending as a tie-breaker), which intentionally differs from the legacy array's most-recently-updated ordering. The schema below (ListSandboxesResponse) is only returned when the signadot-api-opt-in header is set to 'pagination'; without it this endpoint returns a bare []Sandbox array instead (deprecated, see that header's own docs).
 */
 func (a *Client) ListSandboxes(params *ListSandboxesParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*ListSandboxesOK, error) {
 	// NOTE: parameters are not validated before sending
@@ -341,6 +345,52 @@ func (a *Client) ListSandboxes(params *ListSandboxesParams, authInfo runtime.Cli
 	//
 	// safeguard: normally, in the absence of a default response, unknown success responses return an error above: so this is a codegen issue
 	msg := fmt.Sprintf("unexpected success response for list-sandboxes: API contract not enforced by server. Client expected to get an error, but got: %T", result)
+	panic(msg)
+}
+
+/*
+SyncSandbox syncs a sandbox with its baselines
+
+Rebuilds the workloads of a sandbox whose sync.mode is manual from the current baselines, and applies changes held back until the next sync. Workloads whose baselines haven't changed don't restart. A sandbox in mode auto always follows its baselines: nothing is done. Refused with 409 when the sync would fail to build (the sandbox reads outOfSync with the reason SyncWouldFail, or one of its workloads would fail while it is syncing or failed), unless force is set.
+*/
+func (a *Client) SyncSandbox(params *SyncSandboxParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*SyncSandboxOK, error) {
+	// NOTE: parameters are not validated before sending
+	if params == nil {
+		params = NewSyncSandboxParams()
+	}
+	op := &runtime.ClientOperation{
+		ID:                 "sync-sandbox",
+		Method:             "POST",
+		PathPattern:        "/orgs/{orgName}/sandboxes/{sandboxName}/sync",
+		ProducesMediaTypes: []string{"application/json"},
+		ConsumesMediaTypes: []string{"application/json"},
+		Schemes:            []string{"https"},
+		Params:             params,
+		Reader:             &SyncSandboxReader{formats: a.formats},
+		AuthInfo:           authInfo,
+		Context:            params.Context,
+		Client:             params.HTTPClient,
+	}
+	for _, opt := range opts {
+		opt(op)
+	}
+	result, err := a.transport.Submit(op)
+	if err != nil {
+		return nil, err
+	}
+
+	// only one success response has to be checked
+	success, ok := result.(*SyncSandboxOK)
+	if ok {
+		return success, nil
+	}
+
+	// unexpected success response.
+
+	// no default response is defined.
+	//
+	// safeguard: normally, in the absence of a default response, unknown success responses return an error above: so this is a codegen issue
+	msg := fmt.Sprintf("unexpected success response for sync-sandbox: API contract not enforced by server. Client expected to get an error, but got: %T", result)
 	panic(msg)
 }
 
