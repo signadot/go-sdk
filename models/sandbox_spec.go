@@ -18,9 +18,6 @@ import (
 // swagger:model sandbox.Spec
 type SandboxSpec struct {
 
-	// baseline sync
-	BaselineSync *SandboxBaselineSync `json:"baselineSync,omitempty"`
-
 	// Cluster within which this sandbox should be created
 	// Required: true
 	Cluster *string `json:"cluster"`
@@ -66,6 +63,9 @@ type SandboxSpec struct {
 	// routing
 	Routing *SandboxesRouting `json:"routing,omitempty"`
 
+	// sync
+	Sync *SandboxSync `json:"sync,omitempty"`
+
 	// ttl
 	TTL *SandboxTTL `json:"ttl,omitempty"`
 
@@ -76,10 +76,6 @@ type SandboxSpec struct {
 // Validate validates this sandbox spec
 func (m *SandboxSpec) Validate(formats strfmt.Registry) error {
 	var res []error
-
-	if err := m.validateBaselineSync(formats); err != nil {
-		res = append(res, err)
-	}
 
 	if err := m.validateCluster(formats); err != nil {
 		res = append(res, err)
@@ -117,6 +113,10 @@ func (m *SandboxSpec) Validate(formats strfmt.Registry) error {
 		res = append(res, err)
 	}
 
+	if err := m.validateSync(formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := m.validateTTL(formats); err != nil {
 		res = append(res, err)
 	}
@@ -128,29 +128,6 @@ func (m *SandboxSpec) Validate(formats strfmt.Registry) error {
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
-	return nil
-}
-
-func (m *SandboxSpec) validateBaselineSync(formats strfmt.Registry) error {
-	if swag.IsZero(m.BaselineSync) { // not required
-		return nil
-	}
-
-	if m.BaselineSync != nil {
-		if err := m.BaselineSync.Validate(formats); err != nil {
-			ve := new(errors.Validation)
-			if stderrors.As(err, &ve) {
-				return ve.ValidateName("baselineSync")
-			}
-			ce := new(errors.CompositeError)
-			if stderrors.As(err, &ce) {
-				return ce.ValidateName("baselineSync")
-			}
-
-			return err
-		}
-	}
-
 	return nil
 }
 
@@ -383,6 +360,29 @@ func (m *SandboxSpec) validateRouting(formats strfmt.Registry) error {
 	return nil
 }
 
+func (m *SandboxSpec) validateSync(formats strfmt.Registry) error {
+	if swag.IsZero(m.Sync) { // not required
+		return nil
+	}
+
+	if m.Sync != nil {
+		if err := m.Sync.Validate(formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("sync")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("sync")
+			}
+
+			return err
+		}
+	}
+
+	return nil
+}
+
 func (m *SandboxSpec) validateTTL(formats strfmt.Registry) error {
 	if swag.IsZero(m.TTL) { // not required
 		return nil
@@ -440,10 +440,6 @@ func (m *SandboxSpec) validateVirtual(formats strfmt.Registry) error {
 func (m *SandboxSpec) ContextValidate(ctx context.Context, formats strfmt.Registry) error {
 	var res []error
 
-	if err := m.contextValidateBaselineSync(ctx, formats); err != nil {
-		res = append(res, err)
-	}
-
 	if err := m.contextValidateConnection(ctx, formats); err != nil {
 		res = append(res, err)
 	}
@@ -476,6 +472,10 @@ func (m *SandboxSpec) ContextValidate(ctx context.Context, formats strfmt.Regist
 		res = append(res, err)
 	}
 
+	if err := m.contextValidateSync(ctx, formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := m.contextValidateTTL(ctx, formats); err != nil {
 		res = append(res, err)
 	}
@@ -487,31 +487,6 @@ func (m *SandboxSpec) ContextValidate(ctx context.Context, formats strfmt.Regist
 	if len(res) > 0 {
 		return errors.CompositeValidationError(res...)
 	}
-	return nil
-}
-
-func (m *SandboxSpec) contextValidateBaselineSync(ctx context.Context, formats strfmt.Registry) error {
-
-	if m.BaselineSync != nil {
-
-		if swag.IsZero(m.BaselineSync) { // not required
-			return nil
-		}
-
-		if err := m.BaselineSync.ContextValidate(ctx, formats); err != nil {
-			ve := new(errors.Validation)
-			if stderrors.As(err, &ve) {
-				return ve.ValidateName("baselineSync")
-			}
-			ce := new(errors.CompositeError)
-			if stderrors.As(err, &ce) {
-				return ce.ValidateName("baselineSync")
-			}
-
-			return err
-		}
-	}
-
 	return nil
 }
 
@@ -726,6 +701,31 @@ func (m *SandboxSpec) contextValidateRouting(ctx context.Context, formats strfmt
 			ce := new(errors.CompositeError)
 			if stderrors.As(err, &ce) {
 				return ce.ValidateName("routing")
+			}
+
+			return err
+		}
+	}
+
+	return nil
+}
+
+func (m *SandboxSpec) contextValidateSync(ctx context.Context, formats strfmt.Registry) error {
+
+	if m.Sync != nil {
+
+		if swag.IsZero(m.Sync) { // not required
+			return nil
+		}
+
+		if err := m.Sync.ContextValidate(ctx, formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("sync")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("sync")
 			}
 
 			return err

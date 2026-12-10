@@ -132,7 +132,7 @@
           "type": "string"
         },
         "expiresAt": {
-          "description": "ExpiresAt is the key's expiration time (RFC3339 timestamp). Omitting the\nfield, or sending an explicit JSON null, both mean the key never\nexpires \u2014 so callers that predate this field keep their old behavior\nwith no changes required.",
+          "description": "ExpiresAt is the key's expiration time (RFC3339 timestamp). Omitting the\nfield, or sending an explicit JSON null, both mean the key never\nexpires — so callers that predate this field keep their old behavior\nwith no changes required.",
           "type": "string"
         }
       },
@@ -858,14 +858,14 @@
           "additionalProperties": {
             "type": "string"
           },
-          "description": "Env carries env entries with literal values (KEY -\u003e literal).\nApplies in both paths. Reserved runner-set keys (SIGNADOT_*, HOME,\nTMPDIR, PATH) silently lose to the runner's values on collision.",
+          "description": "Env carries env entries with literal values (KEY -> literal).\nApplies in both paths. Reserved runner-set keys (SIGNADOT_*, HOME,\nTMPDIR, PATH) silently lose to the runner's values on collision.",
           "type": "object"
         },
         "envFromInput": {
           "additionalProperties": {
             "type": "string"
           },
-          "description": "EnvFromInput carries env entries whose values resolve from a\ndeclared input at run time (KEY -\u003e input name). Applies in both\npaths. Same reserved-key filtering as Env. The same KEY may not\nappear in both Env and EnvFromInput.",
+          "description": "EnvFromInput carries env entries whose values resolve from a\ndeclared input at run time (KEY -> input name). Applies in both\npaths. Same reserved-key filtering as Env. The same KEY may not\nappear in both Env and EnvFromInput.",
           "type": "object"
         },
         "inputName": {
@@ -1150,7 +1150,7 @@
           "type": "array"
         },
         "extraOutputs": {
-          "description": "ExtraOutputs declares additional named outputs for this step beyond\nthe action's declared outputs. The action writes these to ./outputs/\u003cname\u003e\nand the runner reads them back according to their schema declarations.\nNames must not shadow the action's declared outputs.",
+          "description": "ExtraOutputs declares additional named outputs for this step beyond\nthe action's declared outputs. The action writes these to ./outputs/<name>\nand the runner reads them back according to their schema declarations.\nNames must not shadow the action's declared outputs.",
           "items": {
             "$ref": "#/definitions/PlanField"
           },
@@ -3546,90 +3546,6 @@
       },
       "type": "object"
     },
-    "sandbox.BaselineSync": {
-      "properties": {
-        "mode": {
-          "allOf": [
-            {
-              "$ref": "#/definitions/sandboxes.BaselineSyncMode"
-            }
-          ],
-          "description": "Mode is auto or manual. Unset: auto on a create, the current mode on\nan update.",
-          "enum": [
-            "auto",
-            "manual"
-          ]
-        }
-      },
-      "type": "object"
-    },
-    "sandbox.BaselineSyncNotEnforced": {
-      "properties": {
-        "message": {
-          "type": "string"
-        },
-        "reason": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "sandbox.BaselineSyncStatus": {
-      "properties": {
-        "changesPending": {
-          "description": "ChangesPending: a change to the sandbox is held back from the cluster\nuntil the next sync (for example a preserved label added to the org).",
-          "type": "boolean"
-        },
-        "hold": {
-          "allOf": [
-            {
-              "$ref": "#/definitions/sandboxes.BaselineSyncHold"
-            }
-          ],
-          "description": "Hold is pending, held or failed. Absent when not enforced or when the\ncluster is disconnected.",
-          "enum": [
-            "pending",
-            "held",
-            "failed"
-          ]
-        },
-        "message": {
-          "description": "Message explains the hold and the state: the workloads a sync would\nchange, the build that failed.",
-          "type": "string"
-        },
-        "notEnforced": {
-          "allOf": [
-            {
-              "$ref": "#/definitions/sandbox.BaselineSyncNotEnforced"
-            }
-          ],
-          "description": "NotEnforced is set when the mode is manual but the sandbox follows its\nbaselines anyway: the operator in its cluster doesn't support baseline\nsync."
-        },
-        "notice": {
-          "description": "Notice is set when the hold restarted at the current baselines on its\nown: it was removed in the cluster (an operator downgrade, a control\nplane rollback). It goes away with the next sync or apply.",
-          "type": "string"
-        },
-        "state": {
-          "allOf": [
-            {
-              "$ref": "#/definitions/sandboxes.BaselineSyncState"
-            }
-          ],
-          "description": "State is synced, outOfSync, syncWouldFail or unknown. Absent when not\nenforced.",
-          "enum": [
-            "synced",
-            "outOfSync",
-            "syncWouldFail",
-            "unknown"
-          ]
-        },
-        "syncedAt": {
-          "description": "SyncedAt is when the sandbox last latched its hold, as the operator\nreports it (RFC 3339).",
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
     "sandbox.ConnectionStatus": {
       "properties": {
         "devbox": {
@@ -3980,14 +3896,6 @@
     },
     "sandbox.Readiness": {
       "properties": {
-        "baselineSync": {
-          "allOf": [
-            {
-              "$ref": "#/definitions/sandbox.BaselineSyncStatus"
-            }
-          ],
-          "description": "BaselineSync is the baseline sync state of a manual sandbox."
-        },
         "connection": {
           "allOf": [
             {
@@ -4034,6 +3942,14 @@
           "description": "ScheduledDeleteTime returns the formatted and computed ttl based on the Duration\nand OffsetFrom",
           "type": "string"
         },
+        "sync": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/sandbox.SyncStatus"
+            }
+          ],
+          "description": "Sync is the sync state of a manual sandbox."
+        },
         "testExecutions": {
           "allOf": [
             {
@@ -4067,14 +3983,6 @@
     },
     "sandbox.Spec": {
       "properties": {
-        "baselineSync": {
-          "allOf": [
-            {
-              "$ref": "#/definitions/sandbox.BaselineSync"
-            }
-          ],
-          "description": "BaselineSync says when changes to the baselines reach the sandbox's\nforks. Omitted: auto on a create, the current mode on an update."
-        },
         "cluster": {
           "description": "Cluster within which this sandbox should be created",
           "type": "string"
@@ -4158,6 +4066,14 @@
           ],
           "description": "Routing specification"
         },
+        "sync": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/sandbox.Sync"
+            }
+          ],
+          "description": "Sync says when changes to the baselines, and changes the control plane\nmakes on its own, reach the sandbox's workloads. Omitted: auto on a\ncreate, the current mode on an update."
+        },
         "ttl": {
           "allOf": [
             {
@@ -4180,10 +4096,27 @@
       ],
       "type": "object"
     },
+    "sandbox.Sync": {
+      "properties": {
+        "mode": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/sandboxes.SyncMode"
+            }
+          ],
+          "description": "Mode is auto or manual. Unset: auto on a create, the current mode on\nan update.",
+          "enum": [
+            "auto",
+            "manual"
+          ]
+        }
+      },
+      "type": "object"
+    },
     "sandbox.SyncRequest": {
       "properties": {
         "force": {
-          "description": "Force syncs even when the sync state reads syncWouldFail.",
+          "description": "Force syncs even when the sync would fail to build (the sandbox reads\noutOfSync with the reason SyncWouldFail, or one of its workloads would\nfail while it is syncing or failed).",
           "type": "boolean"
         }
       },
@@ -4198,22 +4131,84 @@
         "mode": {
           "allOf": [
             {
-              "$ref": "#/definitions/sandboxes.BaselineSyncMode"
+              "$ref": "#/definitions/sandboxes.SyncMode"
             }
           ],
-          "description": "Mode is the sandbox's baseline sync mode. An auto sandbox always\nfollows its baselines: nothing is done."
+          "description": "Mode is the sandbox's sync mode. An auto sandbox always follows its\nbaselines: nothing is done."
+        },
+        "previousReason": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/sandboxes.SyncReason"
+            }
+          ],
+          "description": "PreviousReason is the reason read before the sync."
         },
         "previousState": {
           "allOf": [
             {
-              "$ref": "#/definitions/sandboxes.BaselineSyncState"
+              "$ref": "#/definitions/sandboxes.SyncState"
             }
           ],
-          "description": "PreviousState is the sync state read before the sync."
+          "description": "PreviousState is the state read before the sync."
         },
         "synced": {
           "description": "Synced: a sync was started.",
           "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "sandbox.SyncStatus": {
+      "properties": {
+        "message": {
+          "description": "Message explains the state for a person: the workloads a sync would\nchange, the build that failed.",
+          "type": "string"
+        },
+        "reason": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/sandboxes.SyncReason"
+            }
+          ],
+          "description": "Reason says why the sandbox is in its state. Absent when the state\nsays it all.",
+          "enum": [
+            "HoldRestarted",
+            "BaselineChanged",
+            "RoutingChanged",
+            "BuildChanged",
+            "BaselineReplaced",
+            "ChangesHeldBack",
+            "SyncWouldFail",
+            "BuildFailed",
+            "ClusterDisconnected",
+            "NotReported",
+            "NotChecked",
+            "NotRecorded",
+            "BaselineNotFound",
+            "CheckFailed",
+            "OperatorUnsupported"
+          ]
+        },
+        "state": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/sandboxes.SyncState"
+            }
+          ],
+          "description": "State is synced, outOfSync, syncing, failed, unknown or notEnforced.",
+          "enum": [
+            "synced",
+            "outOfSync",
+            "syncing",
+            "failed",
+            "unknown",
+            "notEnforced"
+          ]
+        },
+        "syncedAt": {
+          "description": "SyncedAt is when the sandbox last started holding what it runs, as\nthe cluster reports it (RFC 3339). Present in synced and outOfSync.",
+          "type": "string"
         }
       },
       "type": "object"
@@ -4320,45 +4315,6 @@
         }
       },
       "type": "object"
-    },
-    "sandboxes.BaselineSyncHold": {
-      "enum": [
-        "pending",
-        "held",
-        "failed"
-      ],
-      "type": "string",
-      "x-enum-varnames": [
-        "BaselineSyncHoldPending",
-        "BaselineSyncHoldHeld",
-        "BaselineSyncHoldFailed"
-      ]
-    },
-    "sandboxes.BaselineSyncMode": {
-      "enum": [
-        "auto",
-        "manual"
-      ],
-      "type": "string",
-      "x-enum-varnames": [
-        "BaselineSyncAuto",
-        "BaselineSyncManual"
-      ]
-    },
-    "sandboxes.BaselineSyncState": {
-      "enum": [
-        "synced",
-        "outOfSync",
-        "syncWouldFail",
-        "unknown"
-      ],
-      "type": "string",
-      "x-enum-varnames": [
-        "BaselineSyncSynced",
-        "BaselineSyncOutOfSync",
-        "BaselineSyncWouldFail",
-        "BaselineSyncUnknown"
-      ]
     },
     "sandboxes.EnvOpName": {
       "enum": [
@@ -4546,6 +4502,73 @@
         }
       },
       "type": "object"
+    },
+    "sandboxes.SyncMode": {
+      "enum": [
+        "auto",
+        "manual"
+      ],
+      "type": "string",
+      "x-enum-varnames": [
+        "SyncAuto",
+        "SyncManual"
+      ]
+    },
+    "sandboxes.SyncReason": {
+      "enum": [
+        "HoldRestarted",
+        "BaselineChanged",
+        "RoutingChanged",
+        "BuildChanged",
+        "BaselineReplaced",
+        "ChangesHeldBack",
+        "SyncWouldFail",
+        "BuildFailed",
+        "ClusterDisconnected",
+        "NotReported",
+        "NotChecked",
+        "NotRecorded",
+        "BaselineNotFound",
+        "CheckFailed",
+        "OperatorUnsupported"
+      ],
+      "type": "string",
+      "x-enum-varnames": [
+        "SyncHoldRestarted",
+        "SyncBaselineChanged",
+        "SyncRoutingChanged",
+        "SyncBuildChanged",
+        "SyncBaselineReplaced",
+        "SyncChangesHeldBack",
+        "SyncWouldFail",
+        "SyncBuildFailed",
+        "SyncClusterDisconnected",
+        "SyncNotReported",
+        "SyncNotChecked",
+        "SyncNotRecorded",
+        "SyncBaselineNotFound",
+        "SyncCheckFailed",
+        "SyncOperatorUnsupported"
+      ]
+    },
+    "sandboxes.SyncState": {
+      "enum": [
+        "synced",
+        "outOfSync",
+        "syncing",
+        "failed",
+        "unknown",
+        "notEnforced"
+      ],
+      "type": "string",
+      "x-enum-varnames": [
+        "SyncSynced",
+        "SyncOutOfSync",
+        "SyncSyncing",
+        "SyncFailed",
+        "SyncUnknown",
+        "SyncNotEnforced"
+      ]
     },
     "servicestatus.Incident": {
       "properties": {
@@ -6510,7 +6533,7 @@
             "type": "array"
           },
           {
-            "description": "event_data filter DSL (key=value\u0026...)",
+            "description": "event_data filter DSL (key=value&...)",
             "in": "query",
             "name": "filters",
             "type": "string"
@@ -6621,7 +6644,7 @@
             "type": "array"
           },
           {
-            "description": "event_data filter DSL (key=value\u0026...)",
+            "description": "event_data filter DSL (key=value&...)",
             "in": "query",
             "name": "filters",
             "type": "string"
@@ -10284,7 +10307,7 @@
         "consumes": [
           "application/json"
         ],
-        "description": "Rebuilds the workloads of a sandbox whose baselineSync.mode is manual from the current baselines, and applies changes held back until the next sync. Workloads whose baselines haven't changed don't restart. A sandbox in mode auto always follows its baselines: nothing is done. Refused with 409 when the sync state reads syncWouldFail, unless force is set.",
+        "description": "Rebuilds the workloads of a sandbox whose sync.mode is manual from the current baselines, and applies changes held back until the next sync. Workloads whose baselines haven't changed don't restart. A sandbox in mode auto always follows its baselines: nothing is done. Refused with 409 when the sync would fail to build (the sandbox reads outOfSync with the reason SyncWouldFail, or one of its workloads would fail while it is syncing or failed), unless force is set.",
         "operationId": "sync-sandbox",
         "parameters": [
           {

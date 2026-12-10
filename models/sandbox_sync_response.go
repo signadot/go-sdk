@@ -20,10 +20,13 @@ type SandboxSyncResponse struct {
 	Message string `json:"message,omitempty"`
 
 	// mode
-	Mode SandboxesBaselineSyncMode `json:"mode,omitempty"`
+	Mode SandboxesSyncMode `json:"mode,omitempty"`
+
+	// previous reason
+	PreviousReason SandboxesSyncReason `json:"previousReason,omitempty"`
 
 	// previous state
-	PreviousState SandboxesBaselineSyncState `json:"previousState,omitempty"`
+	PreviousState SandboxesSyncState `json:"previousState,omitempty"`
 
 	// Synced: a sync was started.
 	Synced bool `json:"synced,omitempty"`
@@ -34,6 +37,10 @@ func (m *SandboxSyncResponse) Validate(formats strfmt.Registry) error {
 	var res []error
 
 	if err := m.validateMode(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validatePreviousReason(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -60,6 +67,27 @@ func (m *SandboxSyncResponse) validateMode(formats strfmt.Registry) error {
 		ce := new(errors.CompositeError)
 		if stderrors.As(err, &ce) {
 			return ce.ValidateName("mode")
+		}
+
+		return err
+	}
+
+	return nil
+}
+
+func (m *SandboxSyncResponse) validatePreviousReason(formats strfmt.Registry) error {
+	if swag.IsZero(m.PreviousReason) { // not required
+		return nil
+	}
+
+	if err := m.PreviousReason.Validate(formats); err != nil {
+		ve := new(errors.Validation)
+		if stderrors.As(err, &ve) {
+			return ve.ValidateName("previousReason")
+		}
+		ce := new(errors.CompositeError)
+		if stderrors.As(err, &ce) {
+			return ce.ValidateName("previousReason")
 		}
 
 		return err
@@ -97,6 +125,10 @@ func (m *SandboxSyncResponse) ContextValidate(ctx context.Context, formats strfm
 		res = append(res, err)
 	}
 
+	if err := m.contextValidatePreviousReason(ctx, formats); err != nil {
+		res = append(res, err)
+	}
+
 	if err := m.contextValidatePreviousState(ctx, formats); err != nil {
 		res = append(res, err)
 	}
@@ -121,6 +153,28 @@ func (m *SandboxSyncResponse) contextValidateMode(ctx context.Context, formats s
 		ce := new(errors.CompositeError)
 		if stderrors.As(err, &ce) {
 			return ce.ValidateName("mode")
+		}
+
+		return err
+	}
+
+	return nil
+}
+
+func (m *SandboxSyncResponse) contextValidatePreviousReason(ctx context.Context, formats strfmt.Registry) error {
+
+	if swag.IsZero(m.PreviousReason) { // not required
+		return nil
+	}
+
+	if err := m.PreviousReason.ContextValidate(ctx, formats); err != nil {
+		ve := new(errors.Validation)
+		if stderrors.As(err, &ve) {
+			return ve.ValidateName("previousReason")
+		}
+		ce := new(errors.CompositeError)
+		if stderrors.As(err, &ce) {
+			return ce.ValidateName("previousReason")
 		}
 
 		return err

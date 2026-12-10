@@ -11,17 +11,17 @@ import (
 	"github.com/go-openapi/swag"
 )
 
-// SandboxBaselineSync sandbox baseline sync
+// SandboxSync sandbox sync
 //
-// swagger:model sandbox.BaselineSync
-type SandboxBaselineSync struct {
+// swagger:model sandbox.Sync
+type SandboxSync struct {
 
 	// mode
-	Mode SandboxesBaselineSyncMode `json:"mode,omitempty"`
+	Mode SandboxesSyncMode `json:"mode,omitempty"`
 }
 
-// Validate validates this sandbox baseline sync
-func (m *SandboxBaselineSync) Validate(formats strfmt.Registry) error {
+// Validate validates this sandbox sync
+func (m *SandboxSync) Validate(formats strfmt.Registry) error {
 	var res []error
 
 	if err := m.validateMode(formats); err != nil {
@@ -34,7 +34,7 @@ func (m *SandboxBaselineSync) Validate(formats strfmt.Registry) error {
 	return nil
 }
 
-func (m *SandboxBaselineSync) validateMode(formats strfmt.Registry) error {
+func (m *SandboxSync) validateMode(formats strfmt.Registry) error {
 	if swag.IsZero(m.Mode) { // not required
 		return nil
 	}
@@ -55,8 +55,8 @@ func (m *SandboxBaselineSync) validateMode(formats strfmt.Registry) error {
 	return nil
 }
 
-// ContextValidate validate this sandbox baseline sync based on the context it is used
-func (m *SandboxBaselineSync) ContextValidate(ctx context.Context, formats strfmt.Registry) error {
+// ContextValidate validate this sandbox sync based on the context it is used
+func (m *SandboxSync) ContextValidate(ctx context.Context, formats strfmt.Registry) error {
 	var res []error
 
 	if err := m.contextValidateMode(ctx, formats); err != nil {
@@ -69,7 +69,7 @@ func (m *SandboxBaselineSync) ContextValidate(ctx context.Context, formats strfm
 	return nil
 }
 
-func (m *SandboxBaselineSync) contextValidateMode(ctx context.Context, formats strfmt.Registry) error {
+func (m *SandboxSync) contextValidateMode(ctx context.Context, formats strfmt.Registry) error {
 
 	if swag.IsZero(m.Mode) { // not required
 		return nil
@@ -92,7 +92,7 @@ func (m *SandboxBaselineSync) contextValidateMode(ctx context.Context, formats s
 }
 
 // MarshalBinary interface implementation
-func (m *SandboxBaselineSync) MarshalBinary() ([]byte, error) {
+func (m *SandboxSync) MarshalBinary() ([]byte, error) {
 	if m == nil {
 		return nil, nil
 	}
@@ -100,8 +100,8 @@ func (m *SandboxBaselineSync) MarshalBinary() ([]byte, error) {
 }
 
 // UnmarshalBinary interface implementation
-func (m *SandboxBaselineSync) UnmarshalBinary(b []byte) error {
-	var res SandboxBaselineSync
+func (m *SandboxSync) UnmarshalBinary(b []byte) error {
+	var res SandboxSync
 	if err := swag.ReadJSON(b, &res); err != nil {
 		return err
 	}

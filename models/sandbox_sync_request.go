@@ -14,7 +14,9 @@ import (
 // swagger:model sandbox.SyncRequest
 type SandboxSyncRequest struct {
 
-	// Force syncs even when the sync state reads syncWouldFail.
+	// Force syncs even when the sync would fail to build (the sandbox reads
+	// outOfSync with the reason SyncWouldFail, or one of its workloads would
+	// fail while it is syncing or failed).
 	Force bool `json:"force,omitempty"`
 }
 

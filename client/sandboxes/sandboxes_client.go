@@ -349,7 +349,7 @@ func (a *Client) ListSandboxes(params *ListSandboxesParams, authInfo runtime.Cli
 /*
 SyncSandbox syncs a sandbox with its baselines
 
-Rebuilds the workloads of a sandbox whose baselineSync.mode is manual from the current baselines, and applies changes held back until the next sync. Workloads whose baselines haven't changed don't restart. A sandbox in mode auto always follows its baselines: nothing is done. Refused with 409 when the sync state reads syncWouldFail, unless force is set.
+Rebuilds the workloads of a sandbox whose sync.mode is manual from the current baselines, and applies changes held back until the next sync. Workloads whose baselines haven't changed don't restart. A sandbox in mode auto always follows its baselines: nothing is done. Refused with 409 when the sync would fail to build (the sandbox reads outOfSync with the reason SyncWouldFail, or one of its workloads would fail while it is syncing or failed), unless force is set.
 */
 func (a *Client) SyncSandbox(params *SyncSandboxParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*SyncSandboxOK, error) {
 	// NOTE: parameters are not validated before sending
