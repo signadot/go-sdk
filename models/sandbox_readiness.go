@@ -45,6 +45,9 @@ type SandboxReadiness struct {
 	// and OffsetFrom
 	ScheduledDeleteTime string `json:"scheduledDeleteTime,omitempty"`
 
+	// sync
+	Sync *SandboxSyncStatus `json:"sync,omitempty"`
+
 	// test executions
 	TestExecutions *SandboxTestExecutionsSummary `json:"testExecutions,omitempty"`
 }
@@ -66,6 +69,10 @@ func (m *SandboxReadiness) Validate(formats strfmt.Registry) error {
 	}
 
 	if err := m.validateLocal(formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.validateSync(formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -185,6 +192,29 @@ func (m *SandboxReadiness) validateLocal(formats strfmt.Registry) error {
 	return nil
 }
 
+func (m *SandboxReadiness) validateSync(formats strfmt.Registry) error {
+	if swag.IsZero(m.Sync) { // not required
+		return nil
+	}
+
+	if m.Sync != nil {
+		if err := m.Sync.Validate(formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("sync")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("sync")
+			}
+
+			return err
+		}
+	}
+
+	return nil
+}
+
 func (m *SandboxReadiness) validateTestExecutions(formats strfmt.Registry) error {
 	if swag.IsZero(m.TestExecutions) { // not required
 		return nil
@@ -225,6 +255,10 @@ func (m *SandboxReadiness) ContextValidate(ctx context.Context, formats strfmt.R
 	}
 
 	if err := m.contextValidateLocal(ctx, formats); err != nil {
+		res = append(res, err)
+	}
+
+	if err := m.contextValidateSync(ctx, formats); err != nil {
 		res = append(res, err)
 	}
 
@@ -341,6 +375,31 @@ func (m *SandboxReadiness) contextValidateLocal(ctx context.Context, formats str
 			}
 		}
 
+	}
+
+	return nil
+}
+
+func (m *SandboxReadiness) contextValidateSync(ctx context.Context, formats strfmt.Registry) error {
+
+	if m.Sync != nil {
+
+		if swag.IsZero(m.Sync) { // not required
+			return nil
+		}
+
+		if err := m.Sync.ContextValidate(ctx, formats); err != nil {
+			ve := new(errors.Validation)
+			if stderrors.As(err, &ve) {
+				return ve.ValidateName("sync")
+			}
+			ce := new(errors.CompositeError)
+			if stderrors.As(err, &ce) {
+				return ce.ValidateName("sync")
+			}
+
+			return err
+		}
 	}
 
 	return nil
