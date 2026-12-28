@@ -15,10 +15,15 @@ on:
 env:
   GO_VERSION: "1.27"
 
+# No access by default; each job grants only what it needs.
+permissions: {}
+
 jobs:
   release-go-sdk:
     name: "Generate Go SDK"
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
     - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
 
