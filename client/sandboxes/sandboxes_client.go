@@ -61,6 +61,10 @@ type ClientService interface {
 
 	GetSandbox(params *GetSandboxParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*GetSandboxOK, error)
 
+	GetSandboxFilterSchema(params *GetSandboxFilterSchemaParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*GetSandboxFilterSchemaOK, error)
+
+	GetSandboxFilterValues(params *GetSandboxFilterValuesParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*GetSandboxFilterValuesOK, error)
+
 	GetSandboxLogs(params *GetSandboxLogsParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*GetSandboxLogsOK, error)
 
 	ListSandboxes(params *ListSandboxesParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*ListSandboxesOK, error)
@@ -255,9 +259,103 @@ func (a *Client) GetSandbox(params *GetSandboxParams, authInfo runtime.ClientAut
 }
 
 /*
-GetSandboxLogs gets sandbox workload logs
+GetSandboxFilterSchema describes the sandbox filter language
 
-Fetch logs for a forked workload in a sandbox. The server resolves the sandbox and workload to the underlying Kubernetes object, so only sandbox-model names are required (no cluster/kind/namespace).
+Returns the fields a sandbox filter query (the q parameter on the list endpoint) may use, each with its type, the operators it accepts, and whether its values can be completed. The response is the same for every caller in an org and changes only when the filter language does.
+*/
+func (a *Client) GetSandboxFilterSchema(params *GetSandboxFilterSchemaParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*GetSandboxFilterSchemaOK, error) {
+	// NOTE: parameters are not validated before sending
+	if params == nil {
+		params = NewGetSandboxFilterSchemaParams()
+	}
+	op := &runtime.ClientOperation{
+		ID:                 "get-sandbox-filter-schema",
+		Method:             "GET",
+		PathPattern:        "/orgs/{orgName}/query/sandboxes/schema",
+		ProducesMediaTypes: []string{"application/json"},
+		ConsumesMediaTypes: []string{"application/json"},
+		Schemes:            []string{"https"},
+		Params:             params,
+		Reader:             &GetSandboxFilterSchemaReader{formats: a.formats},
+		AuthInfo:           authInfo,
+		Context:            params.Context,
+		Client:             params.HTTPClient,
+	}
+	for _, opt := range opts {
+		opt(op)
+	}
+	result, err := a.transport.Submit(op)
+	if err != nil {
+		return nil, err
+	}
+
+	// only one success response has to be checked
+	success, ok := result.(*GetSandboxFilterSchemaOK)
+	if ok {
+		return success, nil
+	}
+
+	// unexpected success response.
+
+	// no default response is defined.
+	//
+	// safeguard: normally, in the absence of a default response, unknown success responses return an error above: so this is a codegen issue
+	msg := fmt.Sprintf("unexpected success response for get-sandbox-filter-schema: API contract not enforced by server. Client expected to get an error, but got: %T", result)
+	panic(msg)
+}
+
+/*
+GetSandboxFilterValues suggests values for a sandbox filter field
+
+Returns values that exist for one filter field, for completion in a query editor. Values come from the sandboxes themselves, narrowed by the q parameter when the caller has already written part of a query, so a suggestion always matches at least one sandbox the caller can see. Use the field name as it appears in the filter schema; a nested field completes its keys under the bare root (labels) and its values under a specific key (labels.dev). A field whose values cannot be enumerated returns an empty list.
+*/
+func (a *Client) GetSandboxFilterValues(params *GetSandboxFilterValuesParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*GetSandboxFilterValuesOK, error) {
+	// NOTE: parameters are not validated before sending
+	if params == nil {
+		params = NewGetSandboxFilterValuesParams()
+	}
+	op := &runtime.ClientOperation{
+		ID:                 "get-sandbox-filter-values",
+		Method:             "GET",
+		PathPattern:        "/orgs/{orgName}/query/sandboxes/values",
+		ProducesMediaTypes: []string{"application/json"},
+		ConsumesMediaTypes: []string{"application/json"},
+		Schemes:            []string{"https"},
+		Params:             params,
+		Reader:             &GetSandboxFilterValuesReader{formats: a.formats},
+		AuthInfo:           authInfo,
+		Context:            params.Context,
+		Client:             params.HTTPClient,
+	}
+	for _, opt := range opts {
+		opt(op)
+	}
+	result, err := a.transport.Submit(op)
+	if err != nil {
+		return nil, err
+	}
+
+	// only one success response has to be checked
+	success, ok := result.(*GetSandboxFilterValuesOK)
+	if ok {
+		return success, nil
+	}
+
+	// unexpected success response.
+
+	// no default response is defined.
+	//
+	// safeguard: normally, in the absence of a default response, unknown success responses return an error above: so this is a codegen issue
+	msg := fmt.Sprintf("unexpected success response for get-sandbox-filter-values: API contract not enforced by server. Client expected to get an error, but got: %T", result)
+	panic(msg)
+}
+
+/*
+	GetSandboxLogs gets sandbox workload logs
+
+	Fetch logs for a forked workload in a sandbox. The server resolves the sandbox and workload to the underlying Kubernetes object, so only sandbox-model names are required (no cluster/kind/namespace).
+
+Returns 403 when the cluster's Signadot operator is installed with controlPlane.podLogAccess.enabled=false, which withholds pod log access from Signadot.
 */
 func (a *Client) GetSandboxLogs(params *GetSandboxLogsParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*GetSandboxLogsOK, error) {
 	// NOTE: parameters are not validated before sending
@@ -303,7 +401,7 @@ func (a *Client) GetSandboxLogs(params *GetSandboxLogsParams, authInfo runtime.C
 /*
 ListSandboxes lists sandboxes
 
-List all sandboxes under the specified Signadot org.
+List the sandboxes under the specified Signadot org. The paginated response is ordered by immutable creation time (createdAt descending, with id descending as a tie-breaker), which intentionally differs from the legacy array's most-recently-updated ordering. The schema below (ListSandboxesResponse) is only returned when the signadot-api-opt-in header is set to 'pagination'; without it this endpoint returns a bare []Sandbox array instead (deprecated, see that header's own docs).
 */
 func (a *Client) ListSandboxes(params *ListSandboxesParams, authInfo runtime.ClientAuthInfoWriter, opts ...ClientOption) (*ListSandboxesOK, error) {
 	// NOTE: parameters are not validated before sending
