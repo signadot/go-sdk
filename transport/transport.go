@@ -13,6 +13,15 @@ import (
 const (
 	APIKeyHeader       = "signadot-api-key"
 	ClusterTokenHeader = "signadot-cluster-token"
+
+	// APIOptInHeader opts a request into newer response shapes. The paginated
+	// list endpoints (sandboxes, jobs, test executions, events) return the
+	// legacy shape unless the request carries APIOptInHeader: "pagination",
+	// which this SDK's generated models can no longer decode. The spec marks
+	// the header default "pagination", but go-swagger does not hydrate defaults
+	// into New*Params(), so the transport sends it on every request instead.
+	APIOptInHeader     = "signadot-api-opt-in"
+	APIOptInPagination = "pagination"
 )
 
 type APIConfig struct {
@@ -87,6 +96,10 @@ func createAPITransport(tc *client.TransportConfig, conf *APIConfig) runtime.Cli
 		inner: rt.Transport,
 		agent: conf.UserAgent,
 	}
+
+	// always opt into the paginated response shape the generated models decode
+	// (see api_opt_in.go)
+	rt.Transport = &apiOptIn{inner: rt.Transport}
 
 	// apply consumer and producer settings
 	if conf.OverrideConsumers {
